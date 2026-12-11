@@ -38,7 +38,7 @@ export const logout = (req, res) => {
   res.clearCookie('accessToken', {
     httpOnly: true,
     secure: environment.nodeEnv === 'production',
-    sameSite: 'lax',
+    sameSite: environment.nodeEnv === 'production' ? 'none' : 'lax',
     path: '/',
   });
   return sendSuccess(res, 200, 'Signed out successfully', null);

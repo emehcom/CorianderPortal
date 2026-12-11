@@ -7,7 +7,7 @@ export function setAuthCookie(res, user) {
   res.cookie('accessToken', token, {
     httpOnly: true,
     secure: environment.nodeEnv === 'production',
-    sameSite: 'lax',
+    sameSite: environment.nodeEnv === 'production' ? 'none' : 'lax',
     path: '/',
     maxAge: Math.max(0, exp * 1000 - Date.now()),
   });
