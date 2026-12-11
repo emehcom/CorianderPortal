@@ -1,0 +1,56 @@
+.application-status-banner {
+  display: block;
+  overflow: hidden;
+  background: #b31f2d;
+  color: #fff;
+  text-decoration: none;
+}
+
+.application-status-track {
+  display: flex;
+  width: max-content;
+  animation: application-banner-scroll 24s linear infinite;
+}
+
+.application-status-track > span {
+  flex: none;
+  padding: 12px 4rem;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.application-status-banner:hover .application-status-track,
+.application-status-banner:focus-visible .application-status-track {
+  animation-play-state: paused;
+}
+
+.application-banner-error {
+  padding: 10px 20px;
+  background: #fff0ee;
+  color: #963c34;
+  font-size: 12px;
+  text-align: center;
+}
+
+@keyframes application-banner-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .application-status-track {
+    width: 100%;
+    justify-content: center;
+    animation: none;
+  }
+
+  .application-status-track > span {
+    display: none;
+  }
+
+  .application-status-track > span:first-child {
+    display: block;
+  }
+}

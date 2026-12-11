@@ -1,0 +1,779 @@
+openapi: 3.1.0
+info:
+  title: Coriander School Portal API
+  version: 1.0.0
+  description: School administration, student, parent, staff, academic, and fee-payment APIs.
+servers:
+  - url: http://localhost:5000/api
+security:
+  - sessionCookie: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Check API health
+      responses:
+        '200':
+          description: API is available
+  /schools/{slug}:
+    get:
+      security: []
+      summary: Get public school details
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Public school profile }
+        '404': { description: School not found }
+  /auth/login:
+    post:
+      security: []
+      summary: Sign in to a school account
+      description: Limited to 10 attempts per IP per 15-minute window.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolSlug, email, password]
+              properties:
+                schoolSlug: { type: string }
+                email: { type: string, description: Email address or account registration number, including a staff code }
+                password: { type: string }
+      responses:
+        '200': { description: Session cookie set }
+        '401': { description: Invalid credentials }
+        '429': { description: Too many login attempts }
+  /public/admissions:
+    post:
+      security: []
+      summary: Submit an entrance admission application
+      description: Creates the applicant account and assigns the next exam number only while the scheduled application window is open.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolSlug, email, password, applicant, requestedDivision, requestedClass]
+              properties:
+                schoolSlug: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 10 }
+                applicant:
+                  type: object
+                  required: [firstName, lastName, dateOfBirth]
+                  properties:
+                    firstName: { type: string }
+                    middleName: { type: string }
+                    lastName: { type: string }
+                    dateOfBirth: { type: string, format: date }
+                    gender: { type: string, enum: [female, male] }
+                requestedDivision: { type: string, enum: [secondary] }
+                requestedClass:
+                  type: string
+                  enum: [Junior Secondary School 1, Junior Secondary School 2, Junior Secondary School 3, Senior Secondary School 1, Senior Secondary School 2, Senior Secondary School 3]
+                previousSchool: { type: string }
+      responses:
+        '201': { description: Applicant created, application submitted, exam number assigned, and session cookie set }
+        '401': { description: Existing applicant account password is incorrect }
+        '409': { description: No open session, duplicate application, or email belongs to another account type }
+        '429': { description: Application rate limit exceeded }
+  /admission-sessions/open/{schoolSlug}:
+    get:
+      security: []
+      summary: Get the current or next scheduled admission session
+      parameters:
+        - in: path
+          name: schoolSlug
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Public application window and exam schedule, with an applicationsOpen flag; null when no session is scheduled }
+        '404': { description: School not found }
+  /auth/logout:
+    post:
+      security: []
+      summary: Clear the session cookie
+      responses:
+        '200': { description: Signed out }
+  /auth/me:
+    get:
+      summary: Get the authenticated user
+      responses:
+        '200': { description: Current user and school }
+        '401': { description: Authentication required }
+  /auth/profile-picture:
+    patch:
+      summary: Upload or replace the authenticated user's profile picture
+      description: Available to every authenticated account. Accepts a JPG, PNG, or WebP data URL with an image size of at most 700 KB.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profilePicture]
+              properties:
+                profilePicture: { type: string, maxLength: 1000000, pattern: '^data:image/(jpeg|png|webp);base64,' }
+      responses:
+        '200': { description: Profile picture updated }
+        '400': { description: Invalid image data URL }
+        '401': { description: Authentication required }
+        '413': { description: Image exceeds 700 KB }
+  /auth/password:
+    patch:
+      summary: Change the authenticated user's password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 10 }
+      responses:
+        '200': { description: Password changed }
+        '400': { description: Validation or current-password failure }
+  /staff:
+    get:
+      summary: List staff accounts
+      description: Admin role required. Includes each staff member's name, contact email, position, and assigned courses; generated initial credentials are not listed.
+      responses:
+        '200': { description: Staff accounts for the authenticated school }
+        '403': { description: Admin role required }
+    post:
+      summary: Create a teacher or principal account
+      description: Admin role required. The server generates a per-school STAFF/YYYY/NNNN code used as both the serial login ID and initial password; the code is only returned in the account-creation response. The entered email is retained as contact and can also be used as the login ID with the generated password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, position, courseOfferingIds]
+              properties:
+                fullName: { type: string, minLength: 2, maxLength: 120 }
+                email: { type: string, format: email }
+                position: { type: string, enum: [teacher, principal] }
+                courseOfferingIds:
+                  type: array
+                  minItems: 1
+                  items: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '201': { description: Staff account created; generated loginCode is returned once and is also the initial password }
+        '400': { description: Invalid or unavailable course assignment }
+        '409': { description: Email or staff code already belongs to an account }
+  /staff/{staffId}/reset-login:
+    post:
+      summary: Reissue a staff member's login credentials
+      description: Admin role required. Resets the staff password to the existing STAFF/YYYY/NNNN login code, verifies the password hash, and returns the credentials once.
+      parameters:
+        - in: path
+          name: staffId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '200': { description: Credentials reissued; loginCode is returned once and is the password }
+        '403': { description: Admin role required }
+        '404': { description: Staff account not found }
+        '409': { description: Staff account has no login code }
+  /staff/dashboard:
+    get:
+      summary: List assigned courses and student registrations
+      description: Teacher or principal role required. Returns course rosters and their result publication states for this staff account's assigned courses.
+      responses:
+        '200': { description: Assigned courses, registered students, and result workflow status }
+        '403': { description: Staff role required }
+        '404': { description: Staff profile not found }
+  /staff/attendance:
+    get:
+      summary: Load an assigned class attendance register
+      description: Teacher or principal role required. The selected course offering must be assigned to the staff member. Returns all active students in that offering's class and any saved statuses for the date.
+      parameters:
+        - in: query
+          name: courseId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+        - in: query
+          name: date
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Class register for the selected date }
+        '400': { description: Invalid date or course ID }
+        '403': { description: Staff member is not assigned to this course and class }
+        '404': { description: Course not found }
+    put:
+      summary: Save a full class attendance register
+      description: Teacher or principal role required. The course offering must be assigned to the staff member. The request must contain exactly one status for every active student in the assigned class.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseId, date, records]
+              properties:
+                courseId: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+                date: { type: string, format: date }
+                records:
+                  type: array
+                  minItems: 1
+                  maxItems: 2000
+                  description: Must include each active student in the assigned class exactly once.
+                  items:
+                    type: object
+                    required: [studentId, status]
+                    properties:
+                      studentId: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+                      status: { type: string, enum: [present, absent, late, excused] }
+      responses:
+        '200': { description: Full class attendance register saved and audited; newly marked absences trigger push alerts to linked parent subscriptions when configured }
+        '400': { description: Invalid records or register does not cover the active class roster }
+        '403': { description: Staff member is not assigned to this course and class }
+        '404': { description: Course not found }
+  /admin/attendance:
+    get:
+      summary: Review and export attendance report data
+      description: Admin role required. Returns class/date-filtered attendance entries, status totals, and students with at least three absences within the selected range. The date range may span at most 366 days.
+      parameters:
+        - in: query
+          name: startDate
+          required: true
+          schema: { type: string, format: date }
+        - in: query
+          name: endDate
+          required: true
+          schema: { type: string, format: date }
+        - in: query
+          name: division
+          schema: { type: string, enum: [secondary] }
+        - in: query
+          name: className
+          schema: { type: string, maxLength: 80 }
+      responses:
+        '200': { description: Attendance entries, summary counts, repeat-absence list, and available classes for CSV export }
+        '400': { description: Invalid filters or date range }
+        '403': { description: Admin role required }
+  /staff/courses/{courseId}/exam-completed:
+    patch:
+      summary: Mark an assigned course exam complete
+      description: Teacher or principal role required. Closes course registration and enables score entry for the assigned course.
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '200': { description: Course exam marked complete and registration closed }
+        '403': { description: Staff member is not assigned to this course }
+        '409': { description: Course results have already been released }
+  /staff/courses/{courseId}/registrations/{registrationId}:
+    patch:
+      summary: Record or update a course result
+      description: Teacher or principal role required. The staff account must be assigned to the course, the exam must be complete, and results must not yet be released.
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+        - in: path
+          name: registrationId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score]
+              properties:
+                score: { type: number, minimum: 0, maximum: 100 }
+      responses:
+        '200': { description: Course result saved }
+        '403': { description: Staff member is not assigned to this course }
+        '409': { description: Exam is not complete or results are already released }
+  /staff/courses/{courseId}/results/release:
+    post:
+      summary: Release course results
+      description: Teacher or principal role required. Results are released only after the exam is marked complete and a score is saved for every registered student. Released results become visible to those students and their linked parents.
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '200': { description: Course results released }
+        '403': { description: Staff member is not assigned to this course }
+        '409': { description: Exam incomplete, no registrations, or one or more scores are missing }
+  /student/dashboard:
+    get:
+      summary: Get the authenticated student's profile, courses, and results
+      description: Student role required. Course scores and score timestamps remain hidden until the assigned staff member releases that course's results.
+      responses:
+        '200': { description: Student dashboard with only released course results }
+        '403': { description: Student role required }
+  /student/parents:
+    get:
+      summary: List parent links for the authenticated student
+      description: Student role required. Includes pending and declined requests.
+      responses:
+        '200': { description: Parent accounts and link statuses }
+        '403': { description: Student role required }
+    post:
+      summary: Create a parent account from a student account
+      description: Student role required. The supplied registration number must match the authenticated student. The new parent is linked immediately.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [registrationNumber, parentName, parentEmail, password, confirmPassword]
+              properties:
+                registrationNumber: { type: string, pattern: '^REG/[0-9]{4}/[0-9]{4,}$' }
+                parentName: { type: string, minLength: 2, maxLength: 120 }
+                parentEmail: { type: string, format: email }
+                password: { type: string, minLength: 10, maxLength: 128 }
+                confirmPassword: { type: string }
+      responses:
+        '201': { description: Parent account created and linked }
+        '400': { description: Validation failure }
+        '403': { description: Registration number does not match the student }
+        '409': { description: Email is already in use }
+  /student/parent-requests:
+    post:
+      summary: Request access for an existing parent account
+      description: Student role required. The parent must accept before the student profile is accessible.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [parentEmail]
+              properties:
+                parentEmail: { type: string, format: email }
+      responses:
+        '201': { description: Parent link request created }
+        '404': { description: Parent account not found }
+        '409': { description: Request already exists or student is already linked }
+  /parent/dashboard:
+    get:
+      summary: List linked students and pending access requests
+      description: Parent role required.
+      responses:
+        '200': { description: Linked student profiles and requests showing each registration number }
+        '403': { description: Parent role required }
+  /parent/requests/{requestId}:
+    patch:
+      summary: Accept or decline a student's parent request
+      description: Parent role required. Only the addressed parent can respond.
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [accept, decline] }
+      responses:
+        '200': { description: Request decision saved }
+        '404': { description: Pending request not found }
+  /parent/students/{studentId}:
+    get:
+      summary: Get academic statistics, results, and fees for one linked student
+      description: Parent role required. The student must have an accepted parent link. Course scores and score timestamps remain hidden until the assigned staff member releases that course's results. Attendance is not included in parent account details.
+      parameters:
+        - in: path
+          name: studentId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '200': { description: Student academic performance with released results only and fee balances }
+        '404': { description: Student is not linked to this parent }
+  /fee-schedules:
+    get:
+      summary: List school fee schedules
+      description: Admin role required.
+      responses:
+        '200': { description: Fees by academic year, term, division, and class }
+    post:
+      summary: Publish a school fee schedule
+      description: Admin role required. Amount is in kobo; parents may make partial payments.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [academicYear, term, name, division, className, amountKobo]
+              properties:
+                academicYear: { type: string, pattern: '^[0-9]{4}/[0-9]{4}$' }
+                term: { type: string, enum: [term1, term2, term3] }
+                name: { type: string }
+                description: { type: string }
+                division: { type: string, enum: [secondary] }
+                className:
+                  type: string
+                  enum: [Junior Secondary School 1, Junior Secondary School 2, Junior Secondary School 3, Senior Secondary School 1, Senior Secondary School 2, Senior Secondary School 3]
+                amountKobo: { type: integer, minimum: 1 }
+      responses:
+        '201': { description: Fee schedule published }
+        '409': { description: Fee schedule already exists }
+  /parent/students/{studentId}/fees/{feeScheduleId}/payments:
+    post:
+      summary: Start a Paystack payment for a linked student's fee
+      description: Parent role required. The server verifies the student link and remaining balance before creating checkout.
+      parameters:
+        - in: path
+          name: studentId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+        - in: path
+          name: feeScheduleId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amountKobo]
+              properties:
+                amountKobo: { type: integer, minimum: 1 }
+      responses:
+        '201': { description: Paystack authorization URL and payment reference }
+        '409': { description: Amount exceeds balance or a payment is already pending }
+        '503': { description: Paystack credentials are not configured }
+  /parent/payments/{reference}/verify:
+    post:
+      summary: Verify a payment with Paystack
+      description: Parent role required. A payment can only be verified by the parent who initiated it.
+      parameters:
+        - in: path
+          name: reference
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Payment status and amount }
+        '404': { description: Payment not found for this parent }
+  /payments/paystack/webhook:
+    post:
+      security: []
+      summary: Receive signed Paystack payment events
+      description: Verifies the x-paystack-signature header and only records successful payments matching the stored amount and currency.
+      parameters:
+        - in: header
+          name: x-paystack-signature
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Event accepted }
+        '401': { description: Invalid signature }
+  /dashboard:
+    get:
+      summary: Get live school metrics and recent applications
+      description: Admin role required.
+      responses:
+        '200': { description: Dashboard data }
+        '403': { description: Admin role required }
+  /applicant/dashboard:
+    get:
+      summary: Get the authenticated applicant's exam number, schedule, status, and score
+      description: Applicant role required. Scores are visible after entry, but qualification and admission decisions are hidden until admission is released. Cut-off marks are not returned to applicants.
+      responses:
+        '200': { description: Applicant's applications and exam results }
+        '403': { description: Applicant role required }
+  /admissions:
+    get:
+      summary: List admission applications
+      description: Admin role required; returns applications for the authenticated school.
+      responses:
+        '200': { description: Admission application list }
+  /admission-sessions:
+    get:
+      summary: List school admission sessions
+      description: Admin role required; includes cut-off marks and applicant counts.
+      responses:
+        '200': { description: Sessions for the authenticated admin's school }
+        '403': { description: Admin role required }
+    post:
+      summary: Create a draft admission session
+      description: Admin role required. Creates a draft with its admission year; application window, exam schedule, location, and cut-off are saved separately.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [year]
+              properties:
+                year: { type: string, pattern: '^[0-9]{4}$' }
+                maxScore: { type: number, minimum: 1, default: 100 }
+                examDateTime: { type: string, format: date-time }
+                examDurationMinutes: { type: integer, minimum: 1, default: 120 }
+                examLocation: { type: string, maxLength: 200 }
+      responses:
+        '201': { description: Admission session draft saved }
+        '409': { description: An admission session already exists for that school and year }
+  /admission-sessions/{sessionId}:
+    patch:
+      summary: Update session status or exam configuration
+      description: Admin role required. Set the application window and exam schedule/location separately. Applications are accepted only in the configured time window and can be ended early. Mark the exam complete to enable score entry; save the cut-off and release decisions after every score is entered.
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [application_open, exam_completed, closed]
+                applicationStartsAt: { type: string, format: date-time }
+                applicationEndsAt: { type: string, format: date-time }
+                endApplications: { type: boolean, enum: [true] }
+                releaseAdmission: { type: boolean, enum: [true] }
+                cutOffMark: { type: number, minimum: 0 }
+                maxScore: { type: number, minimum: 1 }
+                examDateTime: { type: string, format: date-time }
+                examDurationMinutes: { type: integer, minimum: 1 }
+                examLocation: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        '200': { description: Admission session updated }
+        '404': { description: Session not found in the admin's school }
+        '409': { description: Session cannot transition to the requested state }
+        '403': { description: Admin role required }
+  /admission-sessions/{sessionId}/applicants:
+    get:
+      summary: List applicants and scores for a session
+      description: Admin role required. Results are ordered by exam number.
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '200': { description: Applicants and their exam numbers, email addresses, scores, and qualification statuses }
+        '404': { description: Session not found }
+  /admission-sessions/{sessionId}/applicants/{admissionId}/score:
+    patch:
+      summary: Record or correct an applicant's entrance exam score
+      description: Admin role required. Score entry is allowed only after the exam is completed and before admission decisions are released. Decisions remain hidden until release.
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+        - in: path
+          name: admissionId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score]
+              properties:
+                score: { type: number, minimum: 0 }
+      responses:
+        '200': { description: Score recorded; applicant qualification remains pending until release }
+        '400': { description: Score exceeds session maximum }
+        '404': { description: Session or applicant not found }
+        '409': { description: Exam must be marked completed before score entry }
+  /admission-sessions/{sessionId}/scores:
+    patch:
+      summary: Save multiple applicant scores
+      description: Admin role required. Saves score changes together after exam completion. All applicants must have a score before admission can be released.
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scores]
+              properties:
+                scores:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [admissionId, score]
+                    properties:
+                      admissionId: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+                      score: { type: number, minimum: 0 }
+      responses:
+        '200': { description: Scores saved }
+        '400': { description: Score exceeds session maximum }
+        '404': { description: Session or applicant not found }
+        '409': { description: Exam must be completed and admission not yet released }
+  /announcements:
+    get:
+      summary: List active announcements addressed to the signed-in account
+      responses:
+        '200': { description: Active announcements for the current account }
+        '401': { description: Authentication required }
+    post:
+      summary: Release an announcement
+      description: Admin role required. Recipients must be active accounts in the administrator's school. Duration is 1 to 8760 hours.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, durationHours, recipientIds]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 5000 }
+                durationHours: { type: integer, minimum: 1, maximum: 8760 }
+                recipientIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  uniqueItems: true
+                  items: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '201': { description: Announcement released }
+        '400': { description: Invalid announcement or unavailable recipient account }
+        '401': { description: Authentication required }
+        '403': { description: Admin role required }
+  /announcements/recipients:
+    get:
+      summary: List active school accounts available as announcement recipients
+      description: Admin role required. The signed-in administrator is excluded.
+      responses:
+        '200': { description: Active recipient accounts }
+        '401': { description: Authentication required }
+        '403': { description: Admin role required }
+  /announcements/manage:
+    get:
+      summary: List announcements created by the signed-in administrator
+      description: Includes active and expired announcements for the administrator's history.
+      responses:
+        '200': { description: Announcement history }
+        '401': { description: Authentication required }
+        '403': { description: Admin role required }
+  /announcements/{announcementId}:
+    patch:
+      summary: Edit an active announcement
+      description: Admin role required. Only the original administrator can edit, and expired announcements cannot be edited.
+      parameters:
+        - in: path
+          name: announcementId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, durationHours, recipientIds]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 5000 }
+                durationHours: { type: integer, minimum: 1, maximum: 8760 }
+                recipientIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  uniqueItems: true
+                  items: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '200': { description: Announcement updated }
+        '400': { description: Invalid announcement or unavailable recipient account }
+        '401': { description: Authentication required }
+        '403': { description: Admin role required }
+        '404': { description: Announcement not found }
+        '409': { description: Expired announcement cannot be edited }
+    delete:
+      summary: Delete an announcement
+      description: Admin role required. Only the original administrator can delete; active and expired announcements may be deleted.
+      parameters:
+        - in: path
+          name: announcementId
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+      responses:
+        '200': { description: Announcement deleted }
+        '401': { description: Authentication required }
+        '403': { description: Admin role required }
+        '404': { description: Announcement not found }
+  /push/config:
+    get:
+      summary: Get the site's push notification availability
+      description: Requires an authenticated account. The public VAPID key is returned only when server push credentials are configured.
+      responses:
+        '200': { description: Push configuration status and public key }
+        '401': { description: Authentication required }
+  /push/subscriptions:
+    post:
+      summary: Register this browser for push notifications
+      description: Requires an authenticated account and explicit browser notification permission. The endpoint must belong to a supported browser push service.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint, keys]
+              properties:
+                endpoint: { type: string, format: uri, description: HTTPS endpoint from the browser Push API }
+                keys:
+                  type: object
+                  required: [p256dh, auth]
+                  properties:
+                    p256dh: { type: string }
+                    auth: { type: string }
+      responses:
+        '200': { description: Browser registered }
+        '400': { description: Invalid or unsupported push subscription }
+        '401': { description: Authentication required }
+    delete:
+      summary: Remove this browser's push subscription
+      description: Requires an authenticated account. The current user's subscription for the supplied endpoint is removed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint]
+              properties:
+                endpoint: { type: string, format: uri }
+      responses:
+        '200': { description: Browser subscription removed }
+        '400': { description: Invalid or unsupported push endpoint }
+        '401': { description: Authentication required }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: accessToken

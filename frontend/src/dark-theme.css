@@ -1,0 +1,370 @@
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --green: #e36a75;
+  --green-dark: #c94d5a;
+  --blue: #7aa7ff;
+  --ink: #f0ebed;
+  --muted: #b7afb2;
+  --line: #393538;
+  --cream: #211f21;
+  color: #f0ebed;
+  background: #15171c;
+}
+
+[data-theme='dark'] body,
+[data-theme='dark'] .public-page,
+[data-theme='dark'] .auth-page,
+[data-theme='dark'] .apply-page,
+[data-theme='dark'] .dashboard-page,
+[data-theme='dark'] .admin-shell,
+[data-theme='dark'] .parent-shell,
+[data-theme='dark'] .student-shell {
+  background: #15171c;
+  color: #f0ebed;
+}
+
+[data-theme='dark'] .topbar,
+[data-theme='dark'] .portal-header,
+[data-theme='dark'] .apply-topbar,
+[data-theme='dark'] .admin-topbar,
+[data-theme='dark'] .parent-topbar,
+[data-theme='dark'] .student-topbar,
+[data-theme='dark'] .staff-topbar,
+[data-theme='dark'] .applicant-topbar,
+[data-theme='dark'] .auth-panel,
+[data-theme='dark'] .apply-form-panel {
+  border-color: #393538;
+  background: #211f21;
+}
+
+[data-theme='dark'] .intro-section,
+[data-theme='dark'] .division-card,
+[data-theme='dark'] .data-panel,
+[data-theme='dark'] .application-panel,
+[data-theme='dark'] .metric-card,
+[data-theme='dark'] .applicant-card,
+[data-theme='dark'] .admission-control-card,
+[data-theme='dark'] .academic-course,
+[data-theme='dark'] .student-course-card,
+[data-theme='dark'] .parent-management-form,
+[data-theme='dark'] .parent-fee-card,
+[data-theme='dark'] .staff-credential {
+  border-color: #393538;
+  background: #211f21;
+}
+
+[data-theme='dark'] .announcement-form .field textarea,
+[data-theme='dark'] .announcement-recipients,
+[data-theme='dark'] .announcement-inbox-item,
+[data-theme='dark'] .push-notification-panel,
+[data-theme='dark'] .attendance-report-metrics article,
+[data-theme='dark'] .attendance-report-section {
+  border-color: #393538;
+  background: #292629;
+  color: #eee8eb;
+}
+
+[data-theme='dark'] .announcement-submit-row {
+  background: linear-gradient(transparent, #211f21 35%);
+}
+
+[data-theme='dark'] .announcement-recipient-heading,
+[data-theme='dark'] .announcement-recipient,
+[data-theme='dark'] .announcement-history-card,
+[data-theme='dark'] .attendance-register-heading,
+[data-theme='dark'] .attendance-report-filters,
+[data-theme='dark'] .staff-topbar,
+[data-theme='dark'] .applicant-topbar {
+  border-color: #393538;
+}
+
+[data-theme='dark'] .attendance-report-metrics b,
+[data-theme='dark'] .attendance-report-section .panel-heading h3 {
+  color: #f0ebed;
+}
+
+[data-theme='dark'] .attendance-report-metrics span {
+  color: #b7afb2;
+}
+
+[data-theme='dark'] .status-present {
+  background: #213528;
+  color: #a8d7b1;
+}
+
+[data-theme='dark'] .status-absent {
+  background: #382326;
+  color: #f0b2b2;
+}
+
+[data-theme='dark'] .status-late {
+  background: #3a3020;
+  color: #e6c17d;
+}
+
+[data-theme='dark'] .status-excused {
+  background: #292f3e;
+  color: #bec9e8;
+}
+
+[data-theme='dark'] .secondary-card,
+[data-theme='dark'] .session-form,
+[data-theme='dark'] .setup-form,
+[data-theme='dark'] .schedule-form,
+[data-theme='dark'] .release-control,
+[data-theme='dark'] .exam-session-select,
+[data-theme='dark'] .admission-progress-strip,
+[data-theme='dark'] .schedule-current {
+  border-color: #393538;
+  background: #292629;
+}
+
+[data-theme='dark'] .panel-heading,
+[data-theme='dark'] .academic-course-heading,
+[data-theme='dark'] .parent-fee-heading,
+[data-theme='dark'] .student-course-card,
+[data-theme='dark'] .parent-link-row,
+[data-theme='dark'] .parent-request-row,
+[data-theme='dark'] .staff-list-row,
+[data-theme='dark'] .fee-schedule-row,
+[data-theme='dark'] .parent-payment-row,
+[data-theme='dark'] td {
+  border-color: #393538;
+}
+
+[data-theme='dark'] .attendance-table select {
+  border-color: #514a4f;
+  background: #292629;
+  color: #eee8eb;
+}
+
+[data-theme='dark'] h1,
+[data-theme='dark'] h2,
+[data-theme='dark'] h3,
+[data-theme='dark'] .admin-topbar b,
+[data-theme='dark'] .staff-topbar b,
+[data-theme='dark'] .applicant-topbar b,
+[data-theme='dark'] .parent-topbar b,
+[data-theme='dark'] .student-topbar b,
+[data-theme='dark'] .metric-card strong,
+[data-theme='dark'] .student-info-grid b,
+[data-theme='dark'] .student-performance-summary b,
+[data-theme='dark'] .academic-course-heading b,
+[data-theme='dark'] .student-course-card b,
+[data-theme='dark'] .parent-fee-heading b,
+[data-theme='dark'] .parent-fee-summary b,
+[data-theme='dark'] .admission-control-card h3,
+[data-theme='dark'] .admission-control-card p,
+[data-theme='dark'] .exam-form-title b,
+[data-theme='dark'] .exam-form-title small,
+[data-theme='dark'] .session-summary b,
+[data-theme='dark'] .applicant-details b,
+[data-theme='dark'] .parent-link-row b,
+[data-theme='dark'] .parent-request-row b,
+[data-theme='dark'] .staff-list-row b,
+[data-theme='dark'] td b {
+  color: #f0ebed;
+}
+
+[data-theme='dark'] p,
+[data-theme='dark'] .dashboard-heading p,
+[data-theme='dark'] .empty-state,
+[data-theme='dark'] .section-label,
+[data-theme='dark'] .field > span,
+[data-theme='dark'] .student-info-grid span,
+[data-theme='dark'] .student-performance-summary span,
+[data-theme='dark'] .academic-course-heading span,
+[data-theme='dark'] .student-course-card span,
+[data-theme='dark'] .parent-fee-heading > div > span,
+[data-theme='dark'] .parent-fee-summary span,
+[data-theme='dark'] .parent-payment-row,
+[data-theme='dark'] .parent-fee-pending,
+[data-theme='dark'] .admission-control-status,
+[data-theme='dark'] .session-summary,
+[data-theme='dark'] .session-summary b,
+[data-theme='dark'] .applicant-details span,
+[data-theme='dark'] .score-result span,
+[data-theme='dark'] .score-result small,
+[data-theme='dark'] .parent-link-row span:not(.status),
+[data-theme='dark'] .parent-request-row span,
+[data-theme='dark'] .staff-list-row span,
+[data-theme='dark'] .staff-list-row small,
+[data-theme='dark'] .attendance-register-heading b,
+[data-theme='dark'] .fee-schedule-row span,
+[data-theme='dark'] td {
+  color: #b7afb2;
+}
+
+[data-theme='dark'] th {
+  border-color: #393538;
+  background: #292629;
+  color: #c5bdc0;
+}
+
+[data-theme='dark'] .count-pill {
+  background: #393135;
+  color: #f0c1c6;
+}
+
+[data-theme='dark'] .parent-student-option {
+  border-color: #393538;
+  background: #211f21;
+  color: #f0ebed;
+}
+
+[data-theme='dark'] .parent-student-option.selected {
+  border-color: #a74b55;
+  background: #332326;
+}
+
+[data-theme='dark'] .parent-student-avatar,
+[data-theme='dark'] .parent-sidebar-user .user-avatar,
+[data-theme='dark'] .student-sidebar-user .user-avatar,
+[data-theme='dark'] .admin-sidebar-user .user-avatar {
+  background: #fff;
+  color: #a21c28;
+}
+
+[data-theme='dark'] .parent-topbar .user-avatar,
+[data-theme='dark'] .student-topbar .user-avatar,
+[data-theme='dark'] .user-area .user-avatar {
+  background: #393135;
+  color: #f0c1c6;
+}
+
+[data-theme='dark'] .field input,
+[data-theme='dark'] .field select,
+[data-theme='dark'] .score-input,
+[data-theme='dark'] .staff-course-picker {
+  border-color: #4a4448;
+  background: #292629;
+  color: #f0ebed;
+}
+
+[data-theme='dark'] .field input:focus,
+[data-theme='dark'] .field select:focus {
+  border-color: #d66b75;
+  box-shadow: 0 0 0 3px #d66b751f;
+}
+
+[data-theme='dark'] .button-outline,
+[data-theme='dark'] .small-action,
+[data-theme='dark'] .row-save {
+  border-color: #5a4549;
+  background: #292326;
+  color: #f0c1c6;
+}
+
+[data-theme='dark'] .button-outline:hover,
+[data-theme='dark'] .small-action:hover,
+[data-theme='dark'] .row-save:hover {
+  background: #3a292c;
+}
+
+[data-theme='dark'] .notice.success {
+  border-color: #35523e;
+  background: #213528;
+  color: #a8d7b1;
+}
+
+[data-theme='dark'] .notice.error {
+  border-color: #684145;
+  background: #382326;
+  color: #f0b2b2;
+}
+
+[data-theme='dark'] .form-divider span {
+  background: #211f21;
+  color: #c5bdc0;
+}
+
+[data-theme='dark'] .global-error {
+  border-color: #684145;
+  background: #382326;
+  color: #f0b2b2;
+}
+
+[data-theme='dark'] .staff-credential,
+[data-theme='dark'] .staff-credential small {
+  color: #a8d7b1;
+}
+
+[data-theme='dark'] .staff-course-picker legend {
+  color: #d3cbce;
+}
+
+.sidebar-theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #ffe4e5;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sidebar-theme-toggle:hover {
+  background: #ffffff15;
+  color: #fff;
+}
+
+.sidebar-theme-toggle svg {
+  flex: none;
+}
+
+.sidebar-collapsed .sidebar-theme-toggle {
+  justify-content: center;
+  padding: 12px 8px;
+}
+
+.sidebar-collapsed .sidebar-theme-toggle span {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .admin-shell:not(.sidebar-collapsed) .sidebar-theme-toggle,
+  .parent-shell:not(.sidebar-collapsed) .sidebar-theme-toggle,
+  .student-shell:not(.sidebar-collapsed) .sidebar-theme-toggle {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 10px 9px;
+  }
+
+  .admin-shell:not(.sidebar-collapsed) .sidebar-theme-toggle span,
+  .parent-shell:not(.sidebar-collapsed) .sidebar-theme-toggle span,
+  .student-shell:not(.sidebar-collapsed) .sidebar-theme-toggle span {
+    display: inline;
+  }
+}
+
+
+/* Dark surfaces for the refreshed admission and public-school experience. */
+:root[data-theme='dark']{--surface:#15171c;--surface-muted:#1d2028;--text-main:#f4f5f7;--text-muted:#aeb4c0;--border-soft:#343945;--brand-blue:#83aaff;color-scheme:dark}
+[data-theme='dark'] body,[data-theme='dark'] .public-page,[data-theme='dark'] .apply-page{background:#15171c;color:#f4f5f7}
+[data-theme='dark'] .topbar,[data-theme='dark'] .apply-topbar{background:#1d2028;border-color:#343945}
+[data-theme='dark'] .brand-copy b,[data-theme='dark'] .topbar nav{color:#f1f2f5}
+[data-theme='dark'] .intro-section,[data-theme='dark'] .division-card,[data-theme='dark'] .apply-form-panel,[data-theme='dark'] .auth-panel{background:#1d2028;border-color:#343945}
+[data-theme='dark'] .intro-section p,[data-theme='dark'] .gallery-heading>p,[data-theme='dark'] .apply-form-panel>p{color:#b4bac5}
+[data-theme='dark'] .application-section{background:#222630;border-color:#3a414e}
+[data-theme='dark'] .application-section-heading{border-color:#3a414e}
+[data-theme='dark'] .application-section-heading b,[data-theme='dark'] .field>span{color:#f0f2f6}
+[data-theme='dark'] .application-section-heading small{color:#aeb5c2}
+[data-theme='dark'] .field input,[data-theme='dark'] .field select{background:#171a21;border-color:#454c5a;color:#f4f5f7}
+[data-theme='dark'] .field input::placeholder{color:#818998}
+[data-theme='dark'] .field input:focus,[data-theme='dark'] .field select:focus{border-color:#83aaff;box-shadow:0 0 0 3px #83aaff20}
+[data-theme='dark'] .form-divider span{background:#1d2028;color:#c5cad4}
+[data-theme='dark'] .application-submit-note{background:#1d2b43;border-color:#304b73}
+[data-theme='dark'] .application-submit-note strong{color:#a8c6ff}
+[data-theme='dark'] .application-submit-note small{color:#c0d2ef}
+[data-theme='dark'] .button-primary{background:#b92837}
+[data-theme='dark'] .text-link,[data-theme='dark'] .division-card>a{color:#83aaff}
+[data-theme='dark'] .topbar nav .nav-cta{border-color:#5b3b42;color:#ff9ca6}
+[data-theme='dark'] .topbar nav .nav-cta:hover{background:#32232a}
+[data-theme='dark'] .portal-banner{background:linear-gradient(115deg,#791c28,#a82735)}
+[data-theme='dark'] .card-icon{background:#1d3150;color:#83aaff}
+[data-theme='dark'] .application-submit-note{border-radius:10px}
